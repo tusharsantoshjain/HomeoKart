@@ -67,32 +67,19 @@ var instance = new Razorpay({
 });
 
 var med = mongoose.createConnection(
-	process.env.MONGO_CONNECTION_URL_PRODUCTSDB,
-	{
-		useNewUrlParser: true
-	}
+	process.env.MONGO_CONNECTION_URL_PRODUCTSDB
 );
 
-var usr = mongoose.createConnection(process.env.MONGO_CONNECTION_URL_USERSDB, {
-	useNewUrlParser: true
-});
+var usr = mongoose.createConnection(process.env.MONGO_CONNECTION_URL_USERSDB);
 
-var cart = mongoose.createConnection(process.env.MONGO_CONNECTION_URL_CART, {
-	useNewUrlParser: true
-});
+var cart = mongoose.createConnection(process.env.MONGO_CONNECTION_URL_CART);
 
 var appointment = mongoose.createConnection(
-	process.env.MONGO_CONNECTION_URL_APPOINTMENT,
-	{
-		useNewUrlParser: true
-	}
+	process.env.MONGO_CONNECTION_URL_APPOINTMENT
 );
 
 var doctor = mongoose.createConnection(
-	process.env.MONGO_CONNECTION_URL_DOCTOR,
-	{
-		useNewUrlParser: true
-	}
+	process.env.MONGO_CONNECTION_URL_DOCTOR
 );
 
 // https://www.mynanganallur.com/wp-content/uploads/2019/07/health-care-product.jpg
@@ -430,9 +417,14 @@ passport.serializeUser(function (user, done) {
 });
 
 passport.deserializeUser(function (id, done) {
-	User.findById(id, function (err, user) {
-		done(err, user);
-	});
+	User.findById(id).then(
+		function (user) {
+			done(null, user);
+		},
+		function (err) {
+			done(err);
+		}
+	);
 });
 
 passport.use(
@@ -496,14 +488,10 @@ app.get("/", async function (req, res) {
 						// console.log(cart.products[i].productId);
 					}
 
-					Product.find({}, function (err, productResults) {
-						if (err) {
-							console.log(err);
-						} else {
-							Doctor.find({}, function (err, docResults) {
-								if (err) {
-									console.log(err);
-								} else {
+					Product.find({}).then(
+						function (productResults) {
+							Doctor.find({}).then(
+								function (docResults) {
 									res.render("homepageNEW", {
 										productsInCart: productsInCart,
 										allProducts: [
@@ -522,21 +510,23 @@ app.get("/", async function (req, res) {
 										isAuthenticated: req.isAuthenticated(),
 										isAdmin: isAdmin
 									});
+								},
+								function (err) {
+									console.log(err);
 								}
-							});
+							);
+						},
+						function (err) {
+							console.log(err);
 						}
-					});
+					);
 				}
 				// return res.status(201).send(cart);
 			} else {
-				Product.find({}, function (err, productResults) {
-					if (err) {
-						console.log(err);
-					} else {
-						Doctor.find({}, function (err, docResults) {
-							if (err) {
-								console.log(err);
-							} else {
+				Product.find({}).then(
+					function (productResults) {
+						Doctor.find({}).then(
+							function (docResults) {
 								res.render("homepageNEW", {
 									productsInCart: [],
 									allProducts: [
@@ -555,24 +545,26 @@ app.get("/", async function (req, res) {
 									isAuthenticated: req.isAuthenticated(),
 									isAdmin: isAdmin
 								});
+							},
+							function (err) {
+								console.log(err);
 							}
-						});
+						);
+					},
+					function (err) {
+						console.log(err);
 					}
-				});
+				);
 			}
 		} catch (err) {
 			console.log(err);
 			res.status(500).send("Something went wrong");
 		}
 	} else {
-		Product.find({}, function (err, productResults) {
-			if (err) {
-				console.log(err);
-			} else {
-				Doctor.find({}, function (err, docResults) {
-					if (err) {
-						console.log(err);
-					} else {
+		Product.find({}).then(
+			function (productResults) {
+				Doctor.find({}).then(
+					function (docResults) {
 						res.render("homepageNEW", {
 							productsInCart: [],
 							allProducts: [
@@ -591,10 +583,16 @@ app.get("/", async function (req, res) {
 							isAuthenticated: req.isAuthenticated(),
 							isAdmin: isAdmin
 						});
+					},
+					function (err) {
+						console.log(err);
 					}
-				});
+				);
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	}
 });
 
@@ -642,51 +640,54 @@ app.get("/categories", async function (req, res) {
 					}
 					// console.log(productsInCart);
 
-					Product.find({}, function (err, results) {
-						if (err) {
-							console.log(err);
-						} else {
+					Product.find({}).then(
+						function (results) {
 							res.render("categories", {
 								productsInCart: productsInCart,
 								category: categorie,
 								allProducts: results,
 								isAuthenticated: req.isAuthenticated()
 							});
+						},
+						function (err) {
+							console.log(err);
 						}
-					});
+					);
 				}
 				// return res.status(201).send(cart);
 			} else {
-				Product.find({}, function (err, results) {
-					if (err) {
-						console.log(err);
-					} else {
+				Product.find({}).then(
+					function (results) {
 						res.render("categories", {
 							productsInCart: [],
 							category: categorie,
 							allProducts: results,
 							isAuthenticated: req.isAuthenticated()
 						});
+					},
+					function (err) {
+						console.log(err);
 					}
-				});
+				);
 			}
 		} catch (err) {
 			console.log(err);
 			res.status(500).send("Something went wrong");
 		}
 	} else {
-		Product.find({}, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		Product.find({}).then(
+			function (results) {
 				res.render("categories", {
 					productsInCart: [],
 					category: categorie,
 					allProducts: results,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	}
 });
 
@@ -731,8 +732,9 @@ app.post("/register", (req, res) => {
 	User.find(
 		{
 			usermail: email
-		},
-		function (err, docs) {
+		}
+	).then(
+		function (docs) {
 			if (docs.length === 0) {
 				User.register(
 					{
@@ -854,12 +856,8 @@ app.get("/cart/:productid", function (req, res) {
 	if (req.isAuthenticated()) {
 		const userId = req.user.id;
 
-		Product.findById(producId, async function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
-				// console.log("Found Results inside cart block: ", results);
-			}
+		Product.findById(producId).then(async function (results) {
+			// console.log("Found Results inside cart block: ", results);
 			const { img, id, quantity = 1, name, price } = results;
 			const productId = id;
 			try {
@@ -928,6 +926,8 @@ app.get("/cart/:productid", function (req, res) {
 				console.log(err);
 				res.status(500).send("Something went wrongeeeee");
 			}
+		}, function (err) {
+			console.log(err);
 		});
 	}
 	// res.render("Cart");
@@ -1148,14 +1148,15 @@ app.post("/uploadData", upload.array("productImage"), (req, res) => {
 		}
 	});
 
-	Product.create(product, (err, doc) => {
-		if (err) {
-			console.log(err);
-		} else {
+	Product.create(product).then(
+		(doc) => {
 			// res.redirect("/");
 			res.send(product);
+		},
+		(err) => {
+			console.log(err);
 		}
-	});
+	);
 });
 
 app.get("/products/:category", async function (req, res) {
@@ -1180,10 +1181,8 @@ app.get("/products/:category", async function (req, res) {
 					}
 					// console.log(productsInCart);
 
-					Product.find({ tag: catTag }, function (err, results) {
-						if (err) {
-							console.log(err);
-						} else {
+					Product.find({ tag: catTag }).then(
+						function (results) {
 							// console.log("Found Results: ", results);
 							res.render("categories", {
 								productsInCart: productsInCart,
@@ -1191,41 +1190,46 @@ app.get("/products/:category", async function (req, res) {
 								allProducts: results,
 								isAuthenticated: req.isAuthenticated()
 							});
+						},
+						function (err) {
+							console.log(err);
 						}
-					});
+					);
 				}
 				// return res.status(201).send(cart);
 			} else {
-				Product.find({ tag: catTag }, function (err, results) {
-					if (err) {
-						console.log(err);
-					} else {
+				Product.find({ tag: catTag }).then(
+					function (results) {
 						res.render("categories", {
 							productsInCart: [],
 							category: categorie,
 							allProducts: results,
 							isAuthenticated: req.isAuthenticated()
 						});
+					},
+					function (err) {
+						console.log(err);
 					}
-				});
+				);
 			}
 		} catch (err) {
 			console.log(err);
 			res.status(500).send("Something went wrong");
 		}
 	} else {
-		Product.find({ tag: catTag }, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		Product.find({ tag: catTag }).then(
+			function (results) {
 				res.render("categories", {
 					productsInCart: [],
 					category: categorie,
 					allProducts: results,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	}
 });
 
@@ -1233,20 +1237,14 @@ app.get("/product/:prdid", function (req, res) {
 	const prdid = req.params.prdid;
 	const data = [];
 
-	Product.findById(prdid, function (err, results) {
-		if (err) {
-			console.log(err);
-		} else {
+	Product.findById(prdid).then(
+		function (results) {
 			const tag = results.tag;
-			Product.find({ tag: tag }, function (err, results) {
-				if (err) {
-					console.log(err);
-				} else {
+			Product.find({ tag: tag }).then(
+				function (results) {
 					data.push(results);
-					Product.findById(prdid, function (err, results) {
-						if (err) {
-							console.log(err);
-						} else {
+					Product.findById(prdid).then(
+						function (results) {
 							data[0].forEach(function (data) {
 								console.log("Data here", data.name);
 							});
@@ -1257,12 +1255,21 @@ app.get("/product/:prdid", function (req, res) {
 								data: data,
 								isAuthenticated: req.isAuthenticated()
 							});
+						},
+						function (err) {
+							console.log(err);
 						}
-					});
+					);
+				},
+				function (err) {
+					console.log(err);
 				}
-			});
+			);
+		},
+		function (err) {
+			console.log(err);
 		}
-	});
+	);
 });
 
 // app.post("/login", function (req, res) {
@@ -1297,42 +1304,42 @@ app.post("/login", (req, res) => {
 	User.findOne(
 		{
 			usermail: email
-		},
-		function (err, u) {
-			if (err) {
-				console.log(err);
+		}
+	).then(
+		function (u) {
+			if (u) {
+				u.authenticate(req.body.password, (err, model, info) => {
+					if (info) {
+						console.log("Wrong email or password!");
+						res.render("login", { response: true });
+						// res.status(400).send("Wrong email or password!");
+					}
+					if (err) {
+						console.log(err);
+					} else if (model) {
+						req.login(u, (err) => {
+							if (err) {
+								console.log(err);
+							} else {
+								passport.authenticate("local");
+								req.session.save((error) => {
+									if (error) {
+										console.log(error);
+									} else {
+										res.redirect("/");
+									}
+								});
+							}
+						});
+					}
+				});
 			} else {
-				if (u) {
-					u.authenticate(req.body.password, (err, model, info) => {
-						if (info) {
-							console.log("Wrong email or password!");
-							res.render("login", { response: true });
-							// res.status(400).send("Wrong email or password!");
-						}
-						if (err) {
-							console.log(err);
-						} else if (model) {
-							req.login(u, (err) => {
-								if (err) {
-									console.log(err);
-								} else {
-									passport.authenticate("local");
-									req.session.save((error) => {
-										if (error) {
-											console.log(error);
-										} else {
-											res.redirect("/");
-										}
-									});
-								}
-							});
-						}
-					});
-				} else {
-					// res.send("Wrong email or password!");
-					res.render("login", { response: true });
-				}
+				// res.send("Wrong email or password!");
+				res.render("login", { response: true });
 			}
+		},
+		function (err) {
+			console.log(err);
 		}
 	);
 });
@@ -1341,16 +1348,12 @@ app.get("/checkout", function (req, res) {
 	const arr = [];
 	if (req.isAuthenticated()) {
 		const userId = req.user.id;
-		User.findById(userId, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		User.findById(userId).then(
+			function (results) {
 				arr.push(results);
 
-				Cart.findOne({ userId: userId }, function (err, results) {
-					if (err) {
-						console.log(err);
-					} else {
+				Cart.findOne({ userId: userId }).then(
+					function (results) {
 						arr.push(results);
 						res.render("checkout", {
 							info: arr,
@@ -1358,10 +1361,16 @@ app.get("/checkout", function (req, res) {
 							category: categorie,
 							isAuthenticated: req.isAuthenticated()
 						});
+					},
+					function (err) {
+						console.log(err);
 					}
-				});
+				);
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	} else {
 		res.redirect("/login");
 	}
@@ -1373,15 +1382,11 @@ app.get("/checkout/:productid", function (req, res) {
 	if (req.isAuthenticated()) {
 		const userId = req.user.id;
 
-		User.findById(userId, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		User.findById(userId).then(
+			function (results) {
 				arr.push(results);
-				Product.findById(prdid, function (err, results) {
-					if (err) {
-						console.log(err);
-					} else {
+				Product.findById(prdid).then(
+					function (results) {
 						const products = {
 							img: results.img,
 							name: results.name,
@@ -1397,10 +1402,16 @@ app.get("/checkout/:productid", function (req, res) {
 							category: categorie,
 							isAuthenticated: req.isAuthenticated()
 						});
+					},
+					function (err) {
+						console.log(err);
 					}
-				});
+				);
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 		// res.render("checkout", { info: arr });
 	} else {
 		res.redirect("/login");
@@ -1448,17 +1459,18 @@ app.post("/api/payment/verify", (req, res) => {
 app.get("/myProfile", function (req, res) {
 	if (req.isAuthenticated()) {
 		const userId = req.user.id;
-		User.findById(userId, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		User.findById(userId).then(
+			function (results) {
 				res.render("profileNew", {
 					prf: results,
 					category: categorie,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 		// res.render("profileNew");
 	} else {
 		res.redirect("/login");
@@ -1469,17 +1481,18 @@ app.get("/editProfile", function (req, res) {
 	if (req.isAuthenticated()) {
 		const userId = req.user.id;
 
-		User.findById(userId, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		User.findById(userId).then(
+			function (results) {
 				res.render("edit-profileNew", {
 					prf: results,
 					category: categorie,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 		// res.render("edit-profileNew")
 	} else {
 		res.redirect("/login");
@@ -1519,13 +1532,13 @@ app.post("/editProfile", function (req, res) {
 				age: userage,
 				phone: userphone,
 				address: addr
+			}
+		).then(
+			function (results) {
+				res.redirect("/myProfile");
 			},
-			function (err, results) {
-				if (err) {
-					console.log(err);
-				} else {
-					res.redirect("/myProfile");
-				}
+			function (err) {
+				console.log(err);
 			}
 		);
 	} else {
@@ -1535,17 +1548,18 @@ app.post("/editProfile", function (req, res) {
 
 app.get("/consultation", function (req, res) {
 	if (req.isAuthenticated()) {
-		Doctor.find({}, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		Doctor.find({}).then(
+			function (results) {
 				res.render("consultation", {
 					docData: results,
 					category: categorie,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	} else {
 		res.redirect("/login");
 	}
@@ -1569,24 +1583,26 @@ app.post("/consultation", function (req, res) {
 				}
 			]
 		});
-		Appointment.create(appn, function (err, result) {
-			if (err) {
-				console.log(err);
-			} else {
+		Appointment.create(appn).then(
+			function (result) {
 				console.log(result);
-			}
-		});
-
-		Doctor.find({ department: req.body.department }, function (err, results) {
-			if (err) {
+			},
+			function (err) {
 				console.log(err);
-			} else {
+			}
+		);
+
+		Doctor.find({ department: req.body.department }).then(
+			function (results) {
 				res.render("docCategory", {
 					docData: results,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	} else {
 		res.redirect("/login");
 	}
@@ -1618,13 +1634,14 @@ app.post("/registerDoc", upload.single("productImage"), function (req, res) {
 			exp: req.body.doctorExperience
 		});
 
-		Doctor.create(doctor, function (err, result) {
-			if (err) {
-				console.log(err);
-			} else {
+		Doctor.create(doctor).then(
+			function (result) {
 				res.redirect("/consultation");
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	} else {
 		res.redirect("/login");
 	}
@@ -1632,16 +1649,17 @@ app.post("/registerDoc", upload.single("productImage"), function (req, res) {
 
 app.get("/docCategory", function (req, res) {
 	if (req.isAuthenticated()) {
-		Doctor.find({}, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		Doctor.find({}).then(
+			function (results) {
 				res.render("consultation", {
 					docData: results,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	} else {
 		res.redirect("/login");
 	}
@@ -1650,17 +1668,18 @@ app.get("/docCategory", function (req, res) {
 app.get("/docProfile/:id", function (req, res) {
 	const id = req.params.id;
 
-	Doctor.findById(id, function (err, results) {
-		if (err) {
-			console.log(err);
-		} else {
+	Doctor.findById(id).then(
+		function (results) {
 			res.render("docProfile", {
 				info: results,
 				category: categorie,
 				isAuthenticated: req.isAuthenticated()
 			});
+		},
+		function (err) {
+			console.log(err);
 		}
-	});
+	);
 });
 
 app.post("/docProfile/booking/:id", function (req, res) {
@@ -1674,10 +1693,8 @@ app.post("/docProfile/booking/:id", function (req, res) {
 		const roomId = "/room/" + id + "-" + room;
 		// console.log(roomId);
 
-		Doctor.findById(id, function (err, results) {
-			if (err) {
-				console.log(err);
-			} else {
+		Doctor.findById(id).then(
+			function (results) {
 				const appo = {
 					doctorId: id,
 					department: results.department,
@@ -1694,49 +1711,52 @@ app.post("/docProfile/booking/:id", function (req, res) {
 					{
 						new: true,
 						upsert: true
+					}
+				).then(
+					function (result) {
+						const len = result.newApp.length;
+
+						const docAppo = {
+							patientId: userId,
+							paDesc: result.newApp[len - 1].comments,
+							name: result.newApp[len - 1].username,
+							roomId: roomId,
+							patientHistory: result.newApp[len - 1].history,
+							date: date,
+							time: time
+						};
+
+						Doctor.findByIdAndUpdate(
+							id,
+							{ $push: { appoin: docAppo } },
+							{
+								new: true,
+								upsert: true
+							}
+						).then(
+							function (result) {
+								console.log("Inside Doc result", result);
+							},
+							function (err) {
+								console.log(err);
+							}
+						);
+
+						res.render("patient-appointment", {
+							info: result,
+							category: categorie,
+							isAuthenticated: req.isAuthenticated()
+						});
 					},
-					function (err, result) {
-						if (err) {
-							console.log(err);
-						} else {
-							const len = result.newApp.length;
-
-							const docAppo = {
-								patientId: userId,
-								paDesc: result.newApp[len - 1].comments,
-								name: result.newApp[len - 1].username,
-								roomId: roomId,
-								patientHistory: result.newApp[len - 1].history,
-								date: date,
-								time: time
-							};
-
-							Doctor.findByIdAndUpdate(
-								id,
-								{ $push: { appoin: docAppo } },
-								{
-									new: true,
-									upsert: true
-								},
-								function (err, result) {
-									if (err) {
-										console.log(err);
-									} else {
-										console.log("Inside Doc result", result);
-									}
-								}
-							);
-
-							res.render("patient-appointment", {
-								info: result,
-								category: categorie,
-								isAuthenticated: req.isAuthenticated()
-							});
-						}
+					function (err) {
+						console.log(err);
 					}
 				);
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	} else {
 		res.redirect("/login");
 	}
@@ -1746,16 +1766,17 @@ app.get("/docDashboard", function (req, res) {
 	if (req.isAuthenticated()) {
 		const userId = req.user.id;
 
-		Doctor.find({ userId: userId }, function (err, result) {
-			if (err) {
-				console.log(err);
-			} else {
+		Doctor.find({ userId: userId }).then(
+			function (result) {
 				res.render("doctor-appointment", {
 					info: result,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	} else {
 		res.redirect("/login");
 	}
@@ -1771,16 +1792,17 @@ app.get("/patientDashboard", function (req, res) {
 	if (req.isAuthenticated()) {
 		const userId = req.user.id;
 
-		Appointment.find({ userId: userId }, function (err, result) {
-			if (err) {
-				console.log(err);
-			} else {
+		Appointment.find({ userId: userId }).then(
+			function (result) {
 				res.render("patient-dashboard", {
 					info: result,
 					isAuthenticated: req.isAuthenticated()
 				});
+			},
+			function (err) {
+				console.log(err);
 			}
-		});
+		);
 	} else {
 		res.redirect("/login");
 	}
